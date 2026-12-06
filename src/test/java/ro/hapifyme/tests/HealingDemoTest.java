@@ -16,11 +16,11 @@ public class HealingDemoTest extends BaseTest {
         page.fillCredentials(UNKNOWN_EMAIL, WRONG_PASSWORD);
 
         // --- SIMULAREA SCHIMBARII FACUTE DE DEVELOPERI ---
-        // Butonul original are name='login_button'; il transformam in name='login_broken_v2'
-        renameAttribute("input[name='login_button']", "login_broken_v2");
+        // Textul butonului se schimba din "Login" in "Sign in"
+        changeAttribute("input[value='Login']", "value", "Sign in");
 
         // --- ACTIUNEA CARE DECLANSEAZA HEALENIUM ---
-        // Page Object-ul cauta in continuare selectorul VECHI: input[name='login_button']
+        // Page Object-ul cauta in continuare selectorul VECHI: input[value='Login']
         page.submitLogin();
 
         // Daca serverul a raspuns, click-ul a functionat datorita vindecarii
