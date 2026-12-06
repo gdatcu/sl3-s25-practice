@@ -42,14 +42,14 @@ mvn test -Dtest=FalsePositiveDemoTest                    # score-cap 0.6: nicio 
 mvn test -Dtest=FalsePositiveDemoTest -Dscore-cap=0.2    # score-cap prea mic: false positive
 ```
 
-## Probleme întâlnite (și rezolvate în proiect)
+## Probleme întâlnite la verificarea proiectului
 
 | Eroare | Cauză | Soluție |
 |---|---|---|
 | `hlm-backend` repornește: `password authentication failed for user "healenium_user"` | Backend-ul 4.0.0 folosește o parolă separată pentru migrarea schemei | `SPRING_LIQUIBASE_PASSWORD` = aceeași parolă ca `POSTGRES_PASSWORD` |
 | `UndeclaredThrowableException ... Unable to create a BiDi connection` | Selenide 7 cere WebDriver BiDi prin `SelfHealingDriver` | `options.setCapability("webSocketUrl", true)` |
 | `NoClassDefFoundError: com/google/inject/Injector` | TestNG 7.12 nu mai aduce Guice, dar Healenium inspectează clasele TestNG | dependența `com.google.inject:guice` (scope test) |
-| `Element not found {#emailId}` la prima rulare | hapifyMe are și adresă IPv6, care nu răspunde din Docker | `sysctls: net.ipv6.conf.all.disable_ipv6=1` pe `selenium-chrome` |
+| `Element not found {#emailId}` (o singură dată, la prima rulare) | Intermitent, cauză neconfirmată; la rularea următoare testul a trecut cu același cod | Rulează din nou și urmărește browserul la http://localhost:7900. Ca precauție, `selenium-chrome` are IPv6 dezactivat (hapifyMe are și adresă IPv6) |
 
 ## Ollama (Capitolul 3.4 / 4.3)
 
