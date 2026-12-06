@@ -38,6 +38,8 @@ services:
       - SPRING_POSTGRES_USER=healenium_user
       - SPRING_POSTGRES_PASSWORD=healenium_pass
       - SPRING_POSTGRES_DB_HOST=postgres-db
+      - SPRING_LIQUIBASE_USER=healenium_user       # migrarea schemei la pornire
+      - SPRING_LIQUIBASE_PASSWORD=healenium_pass   # ATENTIE: aceeasi parola ca POSTGRES_PASSWORD
       - KEY_SELECTOR_URL=false
       - COLLECT_METRICS=true
       - FIND_ELEMENTS_AUTO_HEALING=false
