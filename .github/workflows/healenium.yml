@@ -1,0 +1,91 @@
+name: Healenium Self-Healing (S25)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  healenium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # 1. Pornim infrastructura (Capitolul 1.4)
+      - name: Start Healenium + Selenium Grid
+        run: |
+          docker compose -f docker-compose-healenium.yaml up -d
+          echo "Astept Selenium Grid..."
+          for i in $(seq 1 60); do curl -sf http://localhost:4444/status | grep -q '"ready": *true' && break; sleep 3; done
+          echo "Astept hlm-backend..."
+          for i in $(seq 1 60); do code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:7878/healenium/report/); [ "$code" != "000" ] && echo "hlm-backend raspunde: $code" && break; sleep 3; done
+          docker compose -f docker-compose-healenium.yaml ps
+
+      - name: Compile
+        run: mvn -B -q test-compile
+
+      # 2. Golden Run (Capitolul 2.4)
+      - name: "Golden Run: HealeniumLoginTest"
+        run: mvn -B test -Dtest=HealeniumLoginTest
+
+      # 3. Ce a salvat Healenium (Capitolul 2.5)
+      - name: Inspect DB after Golden Run
+        if: always()
+        run: |
+          docker exec postgres-db psql -U healenium_user -d healenium -c "\dt healenium.*"
+          docker exec postgres-db psql -U healenium_user -d healenium -c "select class_name, method_name, locator from healenium.selector;"
+
+      # 4. Testul care se vindeca singur (Capitolul 3.2)
+      - name: "Healing Demo: HealingDemoTest"
+        run: mvn -B test -Dtest=HealingDemoTest
+
+      # 5. Tema "Register" (Capitolul 4.4) si @DisableHealing (Capitolul 4.1)
+      - name: "Register: golden + healed"
+        if: always()
+        run: mvn -B test -Dtest=RegisterHealedTest
+
+      - name: "@DisableHealing"
+        if: always()
+        run: mvn -B test -Dtest=DisableHealingTest
+
+      - name: "Demo: false positive fara @DisableHealing"
+        if: always()
+        run: mvn -B test -Dtest=FalsePositiveDemoTest
+
+      # 5. Raportul de vindecare (Capitolul 3.3)
+      - name: Inspect healing results
+        if: always()
+        run: |
+          docker exec postgres-db psql -U healenium_user -d healenium -c "\d healenium.healing"
+          docker exec postgres-db psql -U healenium_user -d healenium -c "\d healenium.healing_result"
+          docker exec postgres-db psql -U healenium_user -d healenium -c "\d healenium.report"
+          docker exec postgres-db psql -U healenium_user -d healenium -c "select count(*) from healenium.healing;"
+          docker exec postgres-db psql -U healenium_user -d healenium -c "select * from healenium.healing_result limit 5;" | cut -c1-400
+          docker exec postgres-db psql -U healenium_user -d healenium -c "select uid, create_date from healenium.report;" || true
+          echo "--- /healenium/report/ ---"
+          curl -s http://localhost:7878/healenium/report/ | head -c 2000; echo
+
+      - name: Docker logs
+        if: always()
+        run: |
+          docker compose -f docker-compose-healenium.yaml ps
+          docker logs hlm-backend 2>&1 | tail -n 60
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: s25-results
+          path: |
+            target/surefire-reports/
+            target/screenshots/
