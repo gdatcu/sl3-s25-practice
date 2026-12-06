@@ -31,6 +31,9 @@ public class BaseTest {
         // 1. Capabilitatile pentru Chrome (browserul ruleaza in containerul selenium-chrome)
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--window-size=1920,1080");
+        // Selenide 7 colecteaza log-urile browserului prin WebDriver BiDi. Fara linia de mai jos,
+        // SelfHealingDriver da "UndeclaredThrowableException: Unable to create a BiDi connection".
+        options.setCapability("webSocketUrl", true);
 
         // 2. Driverul "original": conexiune directa la Selenium Grid
         RemoteWebDriver delegate = new RemoteWebDriver(URI.create(GRID_URL).toURL(), options);
