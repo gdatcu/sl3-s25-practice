@@ -1,0 +1,27 @@
+Context: Ești QA Engineer în echipa hapifyMe. Bug-urile se raportează în Jira. Logul de mai jos vine dintr-un test automat RestAssured + TestNG; token-urile și emailurile au fost deja mascate. Pentru comparație: GET /posts/99999999 pentru același ID întoarce corect 404.
+
+Instrucțiune: Transformă logul într-un Bug Report profesionist. Nu inventa informații care nu apar în log sau în context – unde lipsește ceva (ex: versiunea aplicației), scrie [DE COMPLETAT].
+
+Format: Markdown, cu secțiunile: Title (max 80 de caractere, format „[Componentă] Ce se întâmplă – când”), Environment, Severity + Priority (cu o propoziție de justificare), Preconditions, Steps to Reproduce (numerotați), Expected Result, Actual Result, Evidence (doar fragmentul relevant din log), Notes / Possible Impact.
+
+Exemple/Constrângeri: Ton neutru, fără speculații despre cauza din cod. Exemplu de titlu bun: „[Auth] Login returns different messages for unknown email vs wrong password”.
+
+Log:
+[ERROR] SavePostTest.saveNonExistingPostReturns404 -- Time elapsed: 0.84 s <<< FAILURE!
+java.lang.AssertionError: 1 expectation failed.
+Expected status code <404> but was <200>.
+
+Request method:  POST
+Request URI:     https://apps.qualiadept.eu/hapifyme/api/v1/posts/99999999/save
+Headers:         Authorization=Bearer <MASKED_JWT>
+                 Accept=*/*
+Body:            <none>
+
+Response:        HTTP/1.1 200 OK
+                 {"success":true,"status":200,"data":{"post_id":99999999,"is_saved":true,"message":"Post saved successfully"}}
+
+    at io.restassured.internal.ValidatableResponseImpl.statusCode(ValidatableResponseImpl.groovy)
+    at ro.hapifyme.tests.SavePostTest.saveNonExistingPostReturns404(SavePostTest.java:31)
+    at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:139)
+User: <MASKED_EMAIL>   Env: test   Build: [MASCAT]
