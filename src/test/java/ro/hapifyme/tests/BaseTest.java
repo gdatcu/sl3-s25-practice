@@ -45,6 +45,7 @@ public class BaseTest {
         WebDriverRunner.setWebDriver(driver);
         Configuration.baseUrl = "https://apps.qualiadept.eu/hapifyme";
         Configuration.timeout = 10000;
+        Configuration.reportsFolder = "target/selenide-reports";
     }
 
     @AfterMethod(alwaysRun = true)
