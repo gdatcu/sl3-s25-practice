@@ -5,6 +5,11 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+# Un singur run activ: un push nou il anuleaza pe cel vechi
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   healenium:
     runs-on: ubuntu-latest
@@ -34,13 +39,6 @@ jobs:
       - name: Compile
         run: mvn -B -q test-compile
 
-      - name: Diagnostic (temporar) - acces la hapifyMe din runner si din container
-        if: always()
-        run: |
-          curl -sS -o /dev/null -w "runner: %{http_code} %{remote_ip}\n" https://apps.qualiadept.eu/hapifyme/login_register.php || true
-          docker exec selenium-chrome bash -c 'curl -sS -o /dev/null -w "container: %{http_code} %{remote_ip}\n" https://apps.qualiadept.eu/hapifyme/login_register.php' || true
-          docker exec selenium-chrome bash -c 'getent hosts apps.qualiadept.eu' || true
-          mvn -B -q test -Dtest=DiagTest 2>&1 | grep -E "DIAG|ERROR|Exception" | head -n 40 || true
 
       # 2. Golden Run (Capitolul 2.4)
       - name: "Golden Run: HealeniumLoginTest"
@@ -57,6 +55,10 @@ jobs:
       - name: "Healing Demo: HealingDemoTest"
         run: mvn -B test -Dtest=HealingDemoTest
 
+      - name: "Atentie: schimbare care strica aplicatia (demo)"
+        if: always()
+        run: mvn -B test -Dtest=AppBrokenDemoTest
+
       # 5. Tema "Register" (Capitolul 4.4) si @DisableHealing (Capitolul 4.1)
       - name: "Register: golden + healed"
         if: always()
@@ -66,9 +68,20 @@ jobs:
         if: always()
         run: mvn -B test -Dtest=DisableHealingTest
 
-      - name: "Demo: false positive fara @DisableHealing"
+      - name: "Demo: false positive fara @DisableHealing (score-cap implicit 0.6)"
         if: always()
         run: mvn -B test -Dtest=FalsePositiveDemoTest
+
+      - name: "Demo: false positive fara @DisableHealing (score-cap 0.2)"
+        if: always()
+        run: mvn -B test -Dtest=FalsePositiveDemoTest -Dscore-cap=0.2
+
+      - name: Screenshots (raport Healenium + Selenium Grid UI)
+        if: always()
+        run: |
+          SID=$(docker exec postgres-db psql -U healenium_user -d healenium -tAc "select r.uid from healenium.report r where r.elements like '%login_form%' order by r.create_date limit 1" || true)
+          echo "Raport cu vindecare: $SID"
+          mvn -B test -Dtest=ReportScreenshotTest -DreportUrl="http://hlm-backend:7878/healenium/report/$SID"
 
       # 5. Raportul de vindecare (Capitolul 3.3)
       - name: Inspect healing results
@@ -80,8 +93,7 @@ jobs:
           docker exec postgres-db psql -U healenium_user -d healenium -c "select count(*) from healenium.healing;"
           docker exec postgres-db psql -U healenium_user -d healenium -c "select * from healenium.healing_result limit 5;" | cut -c1-400
           docker exec postgres-db psql -U healenium_user -d healenium -c "select uid, create_date from healenium.report;" || true
-          echo "--- /healenium/report/ ---"
-          curl -s http://localhost:7878/healenium/report/ | head -c 2000; echo
+          docker exec postgres-db psql -U healenium_user -d healenium -c "select r.uid, length(r.elements) as len, left(r.elements, 300) from healenium.report r where r.elements <> '[]' order by r.create_date;" || true
 
       - name: Docker logs
         if: always()
@@ -97,3 +109,37 @@ jobs:
           path: |
             target/surefire-reports/
             target/selenide-reports/
+            target/screenshots/
+
+  # Capitolul 3.4 / 4.3: un model AI local (Ollama), pe CPU, fara GPU
+  ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Install Ollama
+        run: curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Pull model (llama3.2:3b)
+        run: ollama pull llama3.2:3b
+
+      - name: "Prompt 4.3: teste negative pentru parola"
+        run: |
+          start=$(date +%s)
+          ollama run llama3.2:3b "$(cat prompts/ollama-4-3-password-negative-tests.txt)" | tee ollama-4-3.md
+          echo "Durata: $(( $(date +%s) - start )) secunde"
+
+      - name: "Prompt S23: bug report din log"
+        run: |
+          start=$(date +%s)
+          ollama run llama3.2:3b "$(cat prompts/ollama-s23-bug-report.txt)" | tee ollama-bug-report.md
+          echo "Durata: $(( $(date +%s) - start )) secunde"
+
+      - name: Upload Ollama answers
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ollama-answers
+          path: ollama-*.md
