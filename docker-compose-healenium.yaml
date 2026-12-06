@@ -64,6 +64,8 @@ services:
     image: selenium/standalone-chrome:4.54.0-20261124
     container_name: selenium-chrome
     shm_size: 2gb
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1   # hapifyMe are si adresa IPv6; in Docker ea nu raspunde
     environment:
       - SE_NODE_MAX_SESSIONS=2
       - SE_VNC_NO_PASSWORD=true
