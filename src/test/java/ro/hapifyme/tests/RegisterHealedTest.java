@@ -26,8 +26,8 @@ public class RegisterHealedTest extends BaseTest {
         LoginRegisterPage page = new LoginRegisterPage().openPage().openRegisterForm();
         page.fillRegisterForm("Ana", "Pop", EMAIL, OTHER_EMAIL, "Secret123!");
 
-        // Sabotaj: name='register_button' devine name='register_broken'
-        renameAttribute("input[name='register_button']", "register_broken");
+        // Sabotaj: textul butonului "Register" devine "Sign up"
+        changeAttribute("input[value='Register']", "value", "Sign up");
 
         page.submitRegister();   // selectorul vechi -> Healenium il vindeca
 
