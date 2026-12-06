@@ -40,6 +40,7 @@ jobs:
           curl -sS -o /dev/null -w "runner: %{http_code} %{remote_ip}\n" https://apps.qualiadept.eu/hapifyme/login_register.php || true
           docker exec selenium-chrome bash -c 'curl -sS -o /dev/null -w "container: %{http_code} %{remote_ip}\n" https://apps.qualiadept.eu/hapifyme/login_register.php' || true
           docker exec selenium-chrome bash -c 'getent hosts apps.qualiadept.eu' || true
+          mvn -B -q test -Dtest=DiagTest 2>&1 | grep -E "DIAG|ERROR|Exception" | head -n 40 || true
 
       # 2. Golden Run (Capitolul 2.4)
       - name: "Golden Run: HealeniumLoginTest"
