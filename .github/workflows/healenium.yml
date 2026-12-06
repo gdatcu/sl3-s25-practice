@@ -26,9 +26,9 @@ jobs:
         run: |
           docker compose -f docker-compose-healenium.yaml up -d
           echo "Astept Selenium Grid..."
-          for i in $(seq 1 60); do curl -sf http://localhost:4444/status | grep -q '"ready": *true' && break; sleep 3; done
+          for i in $(seq 1 60); do (curl -sf http://localhost:4444/status | grep -q '"ready": *true') && echo "Grid ready" && break; sleep 3; done
           echo "Astept hlm-backend..."
-          for i in $(seq 1 60); do code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:7878/healenium/report/); [ "$code" != "000" ] && echo "hlm-backend raspunde: $code" && break; sleep 3; done
+          for i in $(seq 1 60); do code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:7878/healenium/report/ || true); [ "$code" != "000" ] && echo "hlm-backend raspunde: $code" && break; sleep 3; done
           docker compose -f docker-compose-healenium.yaml ps
 
       - name: Compile
