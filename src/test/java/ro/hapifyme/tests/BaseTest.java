@@ -55,9 +55,9 @@ public class BaseTest {
         }
     }
 
-    /** Simuleaza o schimbare facuta de developeri: redenumeste atributul name al unui element. */
-    protected void renameAttribute(String cssSelector, String newName) {
-        executeJavaScript("document.querySelector(arguments[0]).setAttribute('name', arguments[1]);", cssSelector, newName);
+    /** Simuleaza o schimbare facuta de developeri: modifica un atribut al elementului gasit cu cssSelector. */
+    protected void changeAttribute(String cssSelector, String attribute, String newValue) {
+        executeJavaScript("document.querySelector(arguments[0]).setAttribute(arguments[1], arguments[2]);", cssSelector, attribute, newValue);
         Long left = executeJavaScript("return document.querySelectorAll(arguments[0]).length;", cssSelector);
         if (left == null || left != 0) {
             throw new IllegalStateException("Sabotajul nu a functionat: selectorul " + cssSelector + " inca exista");
