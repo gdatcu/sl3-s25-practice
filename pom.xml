@@ -18,6 +18,7 @@
         <selenium.version>4.54.0</selenium.version>
         <healenium.version>3.7.0</healenium.version>
         <testng.version>7.12.0</testng.version>
+        <guice.version>7.0.0</guice.version>
     </properties>
 
     <!-- Aliniem toate modulele Selenium la aceeasi versiune (healenium-web aduce o versiune mai veche) -->
@@ -53,6 +54,15 @@
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
             <version>${testng.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Guice: TestNG 7.12 nu il mai aduce automat, dar Healenium inspecteaza clasele TestNG
+             din stack trace (pentru @DisableHealing). Fara el: NoClassDefFoundError: com/google/inject/Injector -->
+        <dependency>
+            <groupId>com.google.inject</groupId>
+            <artifactId>guice</artifactId>
+            <version>${guice.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
