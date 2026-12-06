@@ -17,7 +17,8 @@ public class LoginRegisterPage {
     // --- Formularul de login ---
     private final SelenideElement emailInput = $("#emailId");
     private final SelenideElement passwordInput = $("#passwordId");
-    private final SelenideElement loginButton = $("input[name='login_button']");
+    // Selector dupa textul butonului ("Login") - exact genul de selector care se strica la o redenumire
+    private final SelenideElement loginButton = $("input[value='Login']");
     private final SelenideElement loginError = $("#log_inv");
 
     // --- Formularul de inregistrare (ascuns pana la click pe "Register here!") ---
@@ -28,7 +29,7 @@ public class LoginRegisterPage {
     private final SelenideElement emailConfirm = $("input[name='reg_email2']");
     private final SelenideElement password = $("#reg_password");
     private final SelenideElement passwordConfirm = $("#reg_password2");
-    private final SelenideElement registerButton = $("input[name='register_button']");
+    private final SelenideElement registerButton = $("input[value='Register']");
     private final SelenideElement emailMismatchError = $("#em_match");
 
     public LoginRegisterPage openPage() {
