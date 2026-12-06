@@ -29,6 +29,11 @@ public class ReportScreenshotTest {
             Files.createDirectories(Path.of("target/screenshots"));
             driver.get(reportUrl);
             Thread.sleep(3000);
+            // Deschidem randul cu clasa vindecata, ca sa se vada selectorul vechi si cel nou
+            for (var row : driver.findElements(org.openqa.selenium.By.xpath("//*[contains(text(),'LoginRegisterPage')]"))) {
+                try { row.click(); break; } catch (Exception ignored) { }
+            }
+            Thread.sleep(1500);
             save(driver, "healenium-report.png");
             driver.get("http://localhost:4444/ui/");
             Thread.sleep(3000);
