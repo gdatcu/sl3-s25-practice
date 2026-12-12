@@ -7,6 +7,13 @@ Testele rulează pe **hapifyMe** (`https://apps.qualiadept.eu/hapifyme`) printr-
 > Testele **nu au nevoie de credențiale** și **nu creează conturi**: folosesc un cont inexistent
 > (mesajul „Email or password was incorrect”) și emailuri diferite la înregistrare („Emails don't match.”).
 
+## Cheatsheet
+
+Toate comenzile din sesiune (Docker Compose, PostgreSQL, Maven, Ollama, `curl`), explicate și cu trimitere la secțiunea din material:
+
+- 📄 [docs/CHEATSHEET.md](docs/CHEATSHEET.md) – se citește direct pe GitHub
+- 🌐 [docs/Cheatsheet_S25.html](docs/Cheatsheet_S25.html) – cu butoane „Copiază”; descarcă fișierul (butonul *Download raw file*) și deschide-l în browser
+
 ## Ce pornește Docker
 
 | Container | Imagine | Port | Rol |
