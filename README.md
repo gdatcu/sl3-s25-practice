@@ -56,7 +56,7 @@ mvn test -Dtest=FalsePositiveDemoTest -Dscore-cap=0.2    # score-cap prea mic: f
 | `hlm-backend` repornește: `password authentication failed for user "healenium_user"` | Backend-ul 4.0.0 folosește o parolă separată pentru migrarea schemei | `SPRING_LIQUIBASE_PASSWORD` = aceeași parolă ca `POSTGRES_PASSWORD` |
 | `UndeclaredThrowableException ... Unable to create a BiDi connection` | Selenide 7 cere WebDriver BiDi prin `SelfHealingDriver` | `options.setCapability("webSocketUrl", true)` |
 | `NoClassDefFoundError: com/google/inject/Injector` | TestNG 7.12 nu mai aduce Guice, dar Healenium inspectează clasele TestNG | dependența `com.google.inject:guice` (scope test) |
-| `Element not found {#emailId}` (o singură dată, la prima rulare) | Intermitent, cauză neconfirmată; la rularea următoare testul a trecut cu același cod | Rulează din nou și urmărește browserul la http://localhost:7900. Ca precauție, `selenium-chrome` are IPv6 dezactivat (hapifyMe are și adresă IPv6) |
+| `Element not found {#emailId}` (intermitent; uneori pică aproape toate testele) | Protecția anti-bot a serverului de hosting (Imunify360) trimite browserului automatizat o pagină de verificare în locul aplicației | Deschide sursa salvată în `target/selenide-reports/*.html`: dacă titlul e „One moment, please...” (formularul `wsidchk-form`), e blocarea serverului, nu un bug. Rulează din nou peste câteva minute; nu ocoli protecția din cod. Soluția definitivă: o excepție pe server pentru aplicația de test. IPv6 dezactivat în `selenium-chrome` a rămas doar ca precauție |
 
 ## Ollama (Capitolul 3.4 / 4.3)
 
