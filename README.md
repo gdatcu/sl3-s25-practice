@@ -11,6 +11,7 @@ Testele rulează pe **hapifyMe** (`https://apps.qualiadept.eu/hapifyme`) printr-
 
 Toate comenzile din sesiune (Docker Compose, PostgreSQL, Maven, Ollama, `curl`), explicate și cu trimitere la secțiunea din material:
 
+- 🌍 **Online (pentru cursanți):** https://gdatcu.github.io/sl3-s25-practice/ – GitHub Pages, cu butoane „Copiază”
 - 📄 [docs/CHEATSHEET.md](docs/CHEATSHEET.md) – se citește direct pe GitHub
 - 🌐 [docs/Cheatsheet_S25.html](docs/Cheatsheet_S25.html) – cu butoane „Copiază”; descarcă fișierul (butonul *Download raw file*) și deschide-l în browser
 
